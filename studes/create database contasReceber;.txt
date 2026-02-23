@@ -1,0 +1,186 @@
+create database contasReceber;
+use contasReceber;
+
+create table duplicata(
+nome          varchar(40),
+numero        integer not null primary key,
+valor         decimal(10,2),
+vencimento    date,
+banco         varchar(20)
+);
+
+INSERT INTO duplicata (nome, numero, valor, vencimento, banco) VALUES
+('ABC PAPELARIA',      100100, 5000.00, '2017-01-20', 'ITAU'),
+('LIVRARIA FERNANDES', 100110, 2500.00, '2017-01-22', 'ITAU'),
+('LIVRARIA FERNANDES', 100120, 1500.00, '2016-10-15', 'BRADESCO'),
+('ABC PAPELARIA',      100130, 5000.00, '2016-10-15', 'SANTANDER'),
+('LER E SABER',        200120, 10000.00,'2018-04-26', 'BANCO DO BRASIL'),
+('LIVROS E CIA',       200125, 10000.00,'2018-04-26', 'BANCO DO BRASIL'),
+('LER E SABER',        200130, 11000.00,'2018-09-26', 'ITAU'),
+('PAPELARIA SILVA',    250350, 1500.00,'2018-01-26', 'BRADESCO'),
+('LIVROS MM',          250360, 500.00, '2018-12-18', 'SANTANDER'),
+('LIVROS MM',          250370, 3400.00,'2018-04-26', 'ITAU'),
+('PAPELARIA SILVA',    250380, 3500.00,'2018-04-26', 'BANCO DO BRASIL'),
+('LIVROS E CIA',       453360, 1500.00,'2018-06-15', 'ITAU'),
+('LIVROS MM',          453365, 5400.00,'2018-06-15', 'BRADESCO'),
+('PAPELARIA SILVA',    453370, 2350.00,'2017-01-27', 'ITAU'),
+('LIVROS E CIA',       453380, 5500.00,'2017-12-27', 'BANCO DO BRASIL'),
+('ABC PAPELARIA',      990130, 4000.00,'2016-11-11', 'ITAU'),
+('LIVRARIA FERNANDES', 770170, 2500.00,'2016-11-15', 'SANTANDER'),
+('ABC PAPELARIA',      985001, 3000.00,'2016-11-09', 'ITAU'),
+('PAPEL E AFINS',      985002, 500.00, '2016-03-12', 'SANTANDER'),
+('LER E SABER',        888132, 2500.00,'2017-03-05', 'ITAU');
+
+select * from duplicata;
+
+-- 2
+SELECT nome, vencimento, valor
+from duplicata;
+
+-- 3
+SELECT nome, vencimento, valor
+from duplicata
+where BANCO = 'ITAU';
+
+-- 4
+SELECT nome, numero, valor, vencimento, banco
+from duplicata
+WHERE year(vencimento) = 2017;
+
+-- 5
+SELECT nome, numero, valor, vencimento, banco
+from duplicata
+WHERE banco not in ('ITAU', 'SANTANDER');
+
+-- 6
+SELECT 
+    d.numero,
+    d.valor,
+    d.vencimento,
+    d.banco,
+    (SELECT SUM(valor) FROM duplicata WHERE nome = 'PAPELARIA SILVA') AS total_divida
+FROM 
+    duplicata d
+WHERE 
+    d.nome = 'PAPELARIA SILVA';
+
+-- 7
+DELETE FROM duplicata
+WHERE numero = 770710 AND nome = 'LIVRARIA FERNANDES';
+
+-- 8
+SELECT *
+FROM duplicata
+ORDER BY nome ASC;
+
+-- 9
+SELECT 
+    nome,
+    banco,
+    valor,
+    vencimento
+FROM 
+    duplicata
+ORDER BY 
+    vencimento ASC;
+
+SELECT * FROM duplicata
+WHERE banco = 'BANCO DO BRASIL';
+
+-- 10
+SELECT 
+    nome,
+    numero,
+    valor,
+    vencimento,
+    CASE 
+        WHEN banco = 'BANCO DO BRASIL' THEN 'SANTANDER'
+        ELSE banco
+    END AS banco_atual
+FROM 
+    duplicata;
+
+-- 11
+SELECT DISTINCT nome
+FROM duplicata
+WHERE banco = 'BRADESCO'
+ORDER BY nome ASC;
+
+-- 12
+SELECT 
+    SUM(valor) AS previsao_recebimento_2016
+FROM 
+    duplicata
+WHERE 
+    vencimento BETWEEN '2016-01-01' AND '2016-12-31';
+
+-- 13
+SELECT 
+    SUM(valor) AS total_receber_agosto_2016
+FROM 
+    duplicata
+WHERE 
+    vencimento BETWEEN '2016-08-01' AND '2016-08-30';
+
+-- 14
+SELECT 
+    nome,
+    numero,
+    valor,
+    vencimento,
+    banco
+FROM 
+    duplicata
+WHERE 
+    nome = 'ABC PAPELARIA'
+ORDER BY 
+    vencimento ASC;
+
+-- 15
+SELECT 
+    nome,
+    numero,
+    valor AS valor_original,
+    vencimento,
+    banco,
+    ROUND(valor * 0.15, 2) AS multa_15_porcento,
+    ROUND(valor * 1.15, 2) AS valor_total_com_multa
+FROM 
+    duplicata
+WHERE 
+    vencimento BETWEEN '2016-01-01' AND '2016-12-31'
+ORDER BY 
+    vencimento ASC;
+
+-- 16
+SELECT 
+  nome,
+  numero,
+  valor,
+  vencimento,
+  banco,
+  ROUND(valor * 1.05, 2) AS valor_com_multa
+FROM duplicata
+WHERE nome = 'LER E SABER'
+  AND vencimento BETWEEN '2017-01-01' AND '2017-05-31';
+
+-- 17
+SELECT AVG(valor) AS media_2016
+FROM duplicata
+WHERE YEAR(vencimento) = 2016;
+
+-- 18
+SELECT nome, numero, valor, vencimento, banco
+FROM duplicata
+WHERE valor > 10000.00;
+
+-- 19
+SELECT SUM(valor) AS total_santander
+FROM duplicata
+WHERE banco = 'SANTANDER';
+
+-- 20 
+SELECT DISTINCT nome
+FROM duplicata
+WHERE banco IN ('BRADESCO', 'ITAU');
+

@@ -1,0 +1,216 @@
+create database spotify;
+use spotify;
+
+CREATE TABLE usuarios (
+usuario_id       INT NOT NULL AUTO_INCREMENT,
+nome             VARCHAR(100) NOT NULL,
+email            VARCHAR(100) NOT NULL UNIQUE,
+data_cadastro    DATE NOT NULL,
+plano_assinatura ENUM('Gratuito', 'Premium', 'Familia') NOT NULL DEFAULT 'Premium',
+PRIMARY KEY (usuario_id)
+);
+
+
+
+CREATE TABLE artistas (
+artista_id        INT NOT NULL AUTO_INCREMENT,
+nome              VARCHAR(100) NOT NULL unique,
+pais_origem       VARCHAR(50),
+genero_principal  VARCHAR(50),
+data_criacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+PRIMARY KEY (artista_id)
+);
+
+CREATE TABLE musicas (
+musica_id        INT NOT NULL AUTO_INCREMENT,
+artista_id       INT NOT NULL,
+titulo           VARCHAR(150) NOT NULL,
+duracao_segundos INT NOT NULL,
+ano_lancamento   YEAR,
+PRIMARY KEY (musica_id),
+FOREIGN KEY (artista_id) REFERENCES Artistas(artista_id)
+);
+ 
+
+CREATE TABLE playlists (
+playlist_id         INT NOT NULL AUTO_INCREMENT,
+usuario_id          INT NOT NULL,
+nome                VARCHAR(100) NOT NULL,
+data_criacao        DATE NOT NULL,
+PRIMARY KEY (playlist_id),
+FOREIGN KEY (usuario_id) REFERENCES Usuarios(usuario_id)
+);
+
+CREATE TABLE IF NOT EXISTS historico_de_reproducao (
+    -- Chave Primária (Identificador único para cada reprodução)
+    id_reproducao BIGINT AUTO_INCREMENT PRIMARY KEY,
+    
+    -- Chave Estrangeira para o Usuário
+    id_usuario INT NOT NULL,
+    
+    -- Chave Estrangeira para a Música
+    id_musica INT NOT NULL,
+    
+    -- Coluna Essencial: Momento exato da reprodução
+    data_hora_reproducao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    
+    -- Coluna Essencial para Retrospectiva: Usada para calcular tempo total e identificar skips
+    segundos_ouvidos INT NOT NULL, 
+
+    -- Define as Chaves Estrangeiras
+
+    -- FK para a tabela de usuários: ON DELETE CASCADE garante que o histórico seja limpo
+    -- se o usuário for deletado.
+    CONSTRAINT fk_historico_usuario
+        FOREIGN KEY (id_usuario) 
+        REFERENCES usuarios(usuario_id) -- Assumindo que a PK em 'usuarios' é 'usuario_id' (INT)
+        ON DELETE CASCADE,
+
+    -- FK para a tabela de músicas: ON DELETE CASCADE (se a música for removida, o histórico dela vai junto).
+    CONSTRAINT fk_historico_musica
+        FOREIGN KEY (id_musica)
+        REFERENCES musicas(musica_id) -- Assumindo que a PK em 'musicas' é 'musica_id' (INT)
+        ON DELETE CASCADE
+        
+) ENGINE = InnoDB
+COMMENT = 'Registro de todas as reproduções de música dos usuários.';
+
+INSERT INTO artistas (nome, pais_origem, genero_principal) VALUES
+('Anavitória',         'Brasil',          'MPB/Pop'),
+('Justin Bieber',      'Canadá',          'Pop'),
+('Hungria Hip Hop',    'Brasil',          'Hip Hop/Rap'),
+('Henrique & Juliano', 'Brasil',          'Sertanejo'),
+('Chico Buarque',      'Brasil',          'MPB Clássico'),
+('Anderson Neiff',     'Brasil',          'Brega Funk'),
+('Black Eyed Peas',    'Estados Unidos',  'Pop/Hip Hop'),      
+('Chase Atlantic',     'Austrália',       'Alternative R&B/Indie'), 
+('JIRAUAI',            'Brasil',          'Indie Pop'),                         
+('Kendrick Lamar',     'Estados Unidos',  'Hip Hop/Rap'),       
+('Tyler, The Creator', 'Estados Unidos',  'Hip Hop Alternativo'), 
+('Cazuza',             'Brasil',          'Rock Brasileiro'),                   
+('Gal Costa',          'Brasil',          'MPB Clássica'),                  
+('Rita Lee',           'Brasil',          'Rock/Pop Brasileiro'),           
+('Ney Matogrosso',     'Brasil',          'MPB/Glam Rock'),            
+('Zé Ramalho',         'Brasil',          'Folk/Rock Rural'),               
+('Wesley Safadão',     'Brasil',          'Forró/Sertanejo'),          
+('Luan Santana',       'Brasil',          'Sertanejo Pop'),            
+('Zé Vaqueiro',        'Brasil',          'Piseiro/Forró');                 
+
+select * from artistas;
+
+INSERT INTO musicas (artista_id, titulo, duracao_segundos, ano_lancamento) VALUES
+-- Anavitória (ID 1)
+(1, 'Ai, Amor', 190, 2018),            -- musica_id 1
+(1, 'Trevo (Tu)', 200, 2017),           -- musica_id 2
+
+-- Justin Bieber (ID 2)
+(2, 'Peaches', 198, 2021),             -- musica_id 3
+(2, 'Hold On', 170, 2021),             -- musica_id 4
+
+-- Hungria Hip Hop (ID 3)
+(3, 'Lembranças', 245, 2013),          -- musica_id 5
+(3, 'Dubai', 215, 2017),               -- musica_id 6
+
+-- Henrique & Juliano (ID 4)
+(4, 'Cuida Bem Dela', 230, 2014),      -- musica_id 7
+(4, 'A Mala é Falsa', 185, 2016),      -- musica_id 8
+
+-- Chico Buarque (ID 5)
+(5, 'As Caravanas', 260, 2017),        -- musica_id 9
+(5, 'Massarandupió', 205, 2017),       -- musica_id 10
+
+-- Anderson Neiff (ID 6)
+(6, 'Bandida', 160, 2024),             -- musica_id 11
+(6, 'Faz o Neiff', 155, 2024),         -- musica_id 12
+
+-- Black Eyed Peas (ID 9)
+(9, 'I Gotta Feeling', 269, 2009),        -- musica_id 17
+(9, 'Where Is The Love?', 270, 2003),     -- musica_id 18
+
+-- Chase Atlantic (ID 10)
+(10, 'Friends', 214, 2017),               -- musica_id 19
+
+-- JIRAUAI (ID 11)
+(11, 'Encontrei', 195, 2024),             -- musica_id 20
+
+-- Kendrick Lamar (ID 12)
+(12, 'HUMBLE.', 183, 2017),               -- musica_id 21
+
+-- Tyler, The Creator (ID 13)
+(13, 'EARFQUAKE', 190, 2019),             -- musica_id 22
+
+-- Cazuza
+(14, 'Exagerado', 220, 1985),   
+
+--  Gal Costa
+(15, 'Vaca Profana', 248, 1981),   
+
+ -- Rita Lee       
+(16, 'Lança Perfume', 204, 1980),     
+
+-- Ney Matogrosso   
+(17, 'Balada do Louco', 207, 1978), 
+ 
+ -- Zé Ramalho 
+(18, 'Admirável Gado Novo', 253, 1979),   
+
+-- Wesley Safadão
+(19, 'Ar Condicionado no 15', 188, 2017),
+
+-- Luan Santana 
+(20, 'Meteoro', 195, 2009),   
+
+ --  Zé Vaqueiro          
+(21, 'Letícia', 197, 2020);               
+
+select * from musicas;
+
+
+
+INSERT INTO historico_de_reproducao (id_usuario, id_musica, data_hora_reproducao, segundos_ouvidos) VALUES
+-- Usuário 1: Alice Silva (MPB/Pop) - Alto consumo de Anavitória/Clássicos
+(1, 1, '2024-09-01 10:00:00', 190), (1, 2, '2024-09-01 10:04:00', 200),
+(1, 13, '2024-09-05 20:00:00', 260), (1, 39, '2024-09-05 20:05:00', 204),
+(1, 35, '2024-09-15 11:00:00', 220), (1, 1, '2024-10-01 18:00:00', 190), 
+(1, 13, '2024-10-01 18:04:00', 260), (1, 1, '2024-10-02 12:00:00', 190),
+(1, 42, '2024-11-05 21:00:00', 210), (1, 35, '2024-11-05 21:04:00', 220),
+
+-- Usuário 2: Bruno Costa (Pop/Festa) - Alto consumo de Pop internacional
+(2, 5, '2024-09-02 14:00:00', 170), (2, 5, '2024-09-02 14:03:00', 170),
+(2, 25, '2024-09-10 21:00:00', 269), (2, 4, '2024-09-11 15:00:00', 198),
+(2, 6, '2024-10-05 09:00:00', 200), (2, 26, '2024-10-05 09:04:00', 270),
+(2, 5, '2024-10-20 18:00:00', 170), (2, 25, '2024-10-20 18:03:00', 269),
+(2, 4, '2024-11-10 13:00:00', 198), (2, 6, '2024-11-10 13:04:00', 200),
+
+-- Usuário 3: Carlos Pereira (Hip Hop/Sertanejo) - Foco em Hungria e H&J
+(3, 7, '2024-09-03 19:00:00', 245), (3, 8, '2024-09-03 19:05:00', 215),
+(3, 10, '2024-09-12 22:00:00', 230), (3, 7, '2024-09-12 22:05:00', 245),
+(3, 31, '2024-10-08 17:00:00', 183), (3, 33, '2024-10-08 17:03:00', 190),
+(3, 11, '2024-11-01 16:00:00', 185), (3, 7, '2024-11-01 16:04:00', 245),
+(3, 31, '2024-11-08 20:00:00', 183), (3, 8, '2024-11-08 20:04:00', 215),
+
+-- Usuário 7: Gustavo Rocha (Rock Brasileiro/Clássicos) - Foco nos Clássicos Brasileiros
+(7, 35, '2024-10-04 11:00:00', 220), (7, 36, '2024-10-04 11:04:00', 280),
+(7, 39, '2024-10-14 15:00:00', 204), (7, 43, '2024-10-14 15:04:00', 253),
+(7, 35, '2024-11-02 19:00:00', 220), (7, 40, '2024-11-02 19:04:00', 260),
+(7, 36, '2024-11-09 10:00:00', 280), (7, 39, '2024-11-09 10:05:00', 204),
+
+-- Usuário 8: Heloísa Mendes (Hip Hop Alternativo) - Foco em Rap/Indie Internacional
+(8, 31, '2024-10-10 09:00:00', 183), (8, 32, '2024-10-10 09:03:00', 185),
+(8, 33, '2024-10-18 16:00:00', 190), (8, 34, '2024-10-18 16:04:00', 180),
+(8, 31, '2024-11-03 14:00:00', 183), (8, 33, '2024-11-03 14:03:00', 190),
+(8, 34, '2024-11-11 20:00:00', 180), (8, 32, '2024-11-11 20:03:00', 185),
+
+-- Usuário 9: Igor Pires (Reggae/Vibe) - Foco em Natiruts e músicas tranquilas
+(9, 19, '2024-09-20 18:00:00', 220), (9, 20, '2024-09-20 18:04:00', 180),
+(9, 22, '2024-10-07 10:00:00', 250), (9, 19, '2024-10-07 10:05:00', 220),
+(9, 6, '2024-10-25 15:00:00', 30), -- SKIPPED! (Tentando Pop, mas pula)
+(9, 20, '2024-11-01 11:00:00', 180), (9, 19, '2024-11-01 11:03:00', 220),
+
+-- Usuário 10: Julia Barros (Piseiro/Sertanejo) - Foco em Forró e Piseiro
+(10, 45, '2024-10-05 21:00:00', 188), (10, 49, '2024-10-05 21:04:00', 197),
+(10, 47, '2024-10-15 17:00:00', 195), (10, 50, '2024-10-15 17:03:00', 200),
+(10, 45, '2024-11-07 18:00:00', 188), (10, 46, '2024-11-07 18:03:00', 235),
+(10, 49, '2024-11-12 20:00:00', 197), (10, 47, '2024-11-12 20:04:00', 195);
+
+select * from plays;
